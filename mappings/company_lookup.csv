@@ -1,0 +1,38 @@
+raw_name,canonical_name,ticker,is_public
+lockheed martin,Lockheed Martin Corporation,LMT,true
+lockheed martin corp,Lockheed Martin Corporation,LMT,true
+lockheed martin services llc,Lockheed Martin Corporation,LMT,true
+raytheon,RTX Corporation,RTX,true
+raytheon technologies,RTX Corporation,RTX,true
+raytheon co,RTX Corporation,RTX,true
+rtx corporation,RTX Corporation,RTX,true
+raytheon company,RTX Corporation,RTX,true
+northrop grumman,Northrop Grumman Corporation,NOC,true
+northrop grumman corp,Northrop Grumman Corporation,NOC,true
+northrop grumman systems corp,Northrop Grumman Corporation,NOC,true
+general dynamics,General Dynamics Corporation,GD,true
+general dynamics corp,General Dynamics Corporation,GD,true
+l3harris technologies,L3Harris Technologies,LHX,true
+l3harris,L3Harris Technologies,LHX,true
+bae systems,BAE Systems PLC,BAESY,true
+boeing,The Boeing Company,BA,true
+the boeing company,The Boeing Company,BA,true
+booz allen hamilton,Booz Allen Hamilton Holding Corporation,BAH,true
+booz allen hamilton inc,Booz Allen Hamilton Holding Corporation,BAH,true
+saic,Science Applications International Corporation,SAIC,true
+science applications international,Science Applications International Corporation,SAIC,true
+leidos,Leidos Holdings Inc,LDOS,true
+leidos inc,Leidos Holdings Inc,LDOS,true
+leidos holdings,Leidos Holdings Inc,LDOS,true
+mantech international,ManTech International Corporation,MANT,true
+mantech,ManTech International Corporation,MANT,true
+caci international,CACI International Inc,CACI,true
+caci international inc,CACI International Inc,CACI,true
+peraton,Peraton Inc,,false
+perspecta,Peraton Inc,,false
+microsoft,Microsoft Corporation,MSFT,true
+amazon,Amazon.com Inc,AMZN,true
+amazon web services,,AMZN,true
+ibm,IBM Corporation,IBM,true
+international business machines,IBM Corporation,IBM,true
+accenture,Accenture PLC,ACN,true

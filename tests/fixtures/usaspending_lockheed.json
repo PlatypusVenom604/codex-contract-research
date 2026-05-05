@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "Award ID": "FIXTURE-LMT-001",
+      "Recipient Name": "LOCKHEED MARTIN CORP",
+      "Recipient UEI": "E33679H2XDL3",
+      "Award Amount": 1500000000,
+      "Description": "F-35 AIRCRAFT PRODUCTION LOT 17",
+      "Awarding Agency": "Department of Defense",
+      "Awarding Sub Agency": "Department of the Air Force",
+      "Start Date": "2025-10-01",
+      "End Date": "2027-09-30",
+      "NAICS Code": "336411",
+      "NAICS": "Aircraft Manufacturing",
+      "PSC Code": "1510",
+      "recipient_id": "fixture-recipient-lmt"
+    },
+    {
+      "Award ID": "FIXTURE-LMT-002",
+      "Recipient Name": "LOCKHEED MARTIN SERVICES LLC",
+      "Recipient UEI": "JF14K6DXBJE7",
+      "Award Amount": 250000000,
+      "Description": "SYSTEMS INTEGRATION AND TEST SUPPORT",
+      "Awarding Agency": "Department of Defense",
+      "Awarding Sub Agency": "Missile Defense Agency",
+      "Start Date": "2025-11-01",
+      "End Date": "2026-10-31",
+      "NAICS Code": "541512",
+      "NAICS": "Computer Systems Design Services",
+      "PSC Code": "D317",
+      "recipient_id": "fixture-recipient-lmt-svcs"
+    }
+  ],
+  "page_metadata": {
+    "page": 1,
+    "hasNext": false,
+    "next": null,
+    "previous": null,
+    "count": 2,
+    "total": 2
+  }
+}

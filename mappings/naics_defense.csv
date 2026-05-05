@@ -1,0 +1,14 @@
+naics_code,description,sector,is_defense
+336411,Aircraft Manufacturing,Manufacturing,true
+336413,Other Aircraft Parts and Auxiliary Equipment Manufacturing,Manufacturing,true
+336414,Guided Missile and Space Vehicle Manufacturing,Manufacturing,true
+336415,Guided Missile Propulsion Units,Manufacturing,true
+336992,Military Armored Vehicle Manufacturing,Manufacturing,true
+332994,Small Arms and Ordnance Manufacturing,Manufacturing,true
+334511,Search Detection Navigation Instruments,Manufacturing,true
+541330,Engineering Services,Professional Services,false
+541511,Custom Computer Programming,Information Technology,false
+541512,Computer Systems Design,Information Technology,false
+541715,R&D Physical Engineering Sciences,Research,true
+928110,National Security,Public Administration,true
+928120,International Affairs,Public Administration,false

@@ -1,0 +1,28 @@
+date_range:
+  mode: last_30_days
+  days_back: 30
+
+agencies:
+  - DOD
+  - DOE
+  - NASA
+
+min_award_amount: 100000
+max_concurrent_requests: 5
+request_delay_ms: 200
+
+llm_model_complex: "claude-sonnet-4-5"
+llm_model_cheap: "claude-haiku-4-5-20251001"
+
+usaspending:
+  base_url: "https://api.usaspending.gov/api/v2"
+  timeout: 30
+  max_retries: 5
+  page_limit: 100
+
+duckdb_path: "db/research.duckdb"
+sqlite_cache_path: "db/cache/api_cache.db"
+
+output_dir: "outputs"
+briefs_dir: "outputs/briefs"
+audit_dir: "outputs/audit"

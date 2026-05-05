@@ -1,0 +1,10 @@
+{
+  "sikorsky aircraft corporation": {"parent": "Lockheed Martin Corporation", "ticker": "LMT"},
+  "pratt and whitney": {"parent": "RTX Corporation", "ticker": "RTX"},
+  "collins aerospace systems": {"parent": "RTX Corporation", "ticker": "RTX"},
+  "general dynamics it": {"parent": "General Dynamics Corporation", "ticker": "GD"},
+  "gulfstream aerospace": {"parent": "General Dynamics Corporation", "ticker": "GD"},
+  "boeing defense space security": {"parent": "The Boeing Company", "ticker": "BA"},
+  "northrop grumman systems": {"parent": "Northrop Grumman Corporation", "ticker": "NOC"},
+  "leidos inc": {"parent": "Leidos Holdings Inc", "ticker": "LDOS"}
+}

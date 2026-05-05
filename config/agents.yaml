@@ -1,0 +1,81 @@
+agents:
+  usaspending:
+    enabled: true
+    priority: 1
+    stage: ingest
+  fpds:
+    enabled: true
+    priority: 2
+    stage: ingest
+  sam_gov:
+    enabled: false
+    priority: 3
+    stage: ingest
+  grants_gov:
+    enabled: false
+    priority: 4
+    stage: ingest
+  yahoo_finance:
+    enabled: true
+    priority: 1
+    stage: financial
+  edgar:
+    enabled: true
+    priority: 2
+    stage: financial
+  finnhub:
+    enabled: false
+    priority: 3
+    stage: financial
+  private_co:
+    enabled: true
+    priority: 4
+    stage: financial
+  resolver:
+    enabled: true
+    priority: 1
+    stage: resolve
+  subsidiary:
+    enabled: true
+    priority: 2
+    stage: resolve
+  cage_lookup:
+    enabled: true
+    priority: 3
+    stage: resolve
+  news:
+    enabled: true
+    priority: 1
+    stage: enrich
+  naics_sic:
+    enabled: true
+    priority: 2
+    stage: enrich
+  sanctions:
+    enabled: true
+    priority: 3
+    stage: enrich
+  validator:
+    enabled: true
+    priority: 1
+    stage: validate
+  reconciler:
+    enabled: true
+    priority: 2
+    stage: validate
+  anomaly:
+    enabled: true
+    priority: 3
+    stage: validate
+  summarizer:
+    enabled: true
+    priority: 1
+    stage: synthesize
+  insights:
+    enabled: true
+    priority: 2
+    stage: synthesize
+  brief:
+    enabled: true
+    priority: 3
+    stage: synthesize

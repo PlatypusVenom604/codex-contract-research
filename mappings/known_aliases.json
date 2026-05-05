@@ -1,0 +1,62 @@
+{
+  "lockheed martin corporation": {
+    "ticker": "LMT",
+    "canonical_name": "Lockheed Martin Corporation",
+    "is_public": true
+  },
+  "rtx corporation": {
+    "ticker": "RTX",
+    "canonical_name": "RTX Corporation",
+    "is_public": true
+  },
+  "northrop grumman corporation": {
+    "ticker": "NOC",
+    "canonical_name": "Northrop Grumman Corporation",
+    "is_public": true
+  },
+  "general dynamics corporation": {
+    "ticker": "GD",
+    "canonical_name": "General Dynamics Corporation",
+    "is_public": true
+  },
+  "l3harris technologies": {
+    "ticker": "LHX",
+    "canonical_name": "L3Harris Technologies Inc",
+    "is_public": true
+  },
+  "boeing company": {
+    "ticker": "BA",
+    "canonical_name": "The Boeing Company",
+    "is_public": true
+  },
+  "booz allen hamilton holding": {
+    "ticker": "BAH",
+    "canonical_name": "Booz Allen Hamilton Holding Corporation",
+    "is_public": true
+  },
+  "leidos holdings": {
+    "ticker": "LDOS",
+    "canonical_name": "Leidos Holdings Inc",
+    "is_public": true
+  },
+  "huntington ingalls industries": {
+    "ticker": "HII",
+    "canonical_name": "Huntington Ingalls Industries Inc",
+    "is_public": true
+  },
+  "textron inc": {
+    "ticker": "TXT",
+    "canonical_name": "Textron Inc",
+    "is_public": true
+  },
+  "caci international inc": {
+    "ticker": "CACI",
+    "canonical_name": "CACI International Inc",
+    "is_public": true
+  },
+  "palantir technologies": {
+    "ticker": "PLTR",
+    "canonical_name": "Palantir Technologies Inc",
+    "is_public": true
+  }
+}
