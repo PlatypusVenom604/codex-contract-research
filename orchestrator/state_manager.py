@@ -39,6 +39,7 @@ class StateManager:
         """Initialize DuckDB connection and create schema."""
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         try:
+            # DuckDB supports one writer; use read_only=True for concurrent readers
             self._conn = duckdb.connect(self.db_path)
             schema_path = Path(__file__).parent.parent / "db" / "schema.sql"
             if schema_path.exists():

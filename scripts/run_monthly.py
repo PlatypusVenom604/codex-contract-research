@@ -50,6 +50,12 @@ def parse_args() -> argparse.Namespace:
         help="Comma-separated list of contractor names to research",
     )
     parser.add_argument(
+        "--recipients-file",
+        type=str,
+        default=None,
+        help="Path to a file with one contractor name per line (supports names with commas)",
+    )
+    parser.add_argument(
         "--days-back",
         type=int,
         default=30,
@@ -134,7 +140,10 @@ async def main() -> int:
 
     # Parse recipients
     recipients: list[str] = []
-    if args.recipients:
+    if getattr(args, "recipients_file", None):
+        with open(args.recipients_file) as f:
+            recipients = [line.strip() for line in f if line.strip()]
+    elif args.recipients:
         recipients = [r.strip() for r in args.recipients.split(",") if r.strip()]
 
     # Setup logging

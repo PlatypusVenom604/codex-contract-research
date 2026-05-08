@@ -298,6 +298,12 @@ class USASpendingAgent(BaseAgent):
         self.metrics.total_api_calls += len(recipients) or 1
         self.metrics.records_processed += len(all_awards)
 
+        if not all_awards and min_amount > 0:
+            logger.warning(
+                f"USASpendingAgent: 0 awards returned. "
+                f"min_amount=${min_amount:,.0f} may be too restrictive — try lowering it."
+            )
+
         context["awards"] = all_awards
         return context
 

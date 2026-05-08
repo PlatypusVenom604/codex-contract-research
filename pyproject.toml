@@ -58,6 +58,13 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 addopts = "--tb=short"
 
+[tool.coverage.run]
+source = ["agents", "orchestrator", "pipeline"]
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
