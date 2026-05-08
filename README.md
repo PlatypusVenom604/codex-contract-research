@@ -2,7 +2,7 @@
 
 Agentic federal contract research pipeline for USASpending.gov data. Pulls contract awards, resolves entities to public tickers, fetches financial data, validates across sources, and outputs an Excel workbook + executive brief.
 
-Built for LLNL Business Directorate research — Summer 2026.
+Built for federal contracting research and analysis.
 
 ---
 
