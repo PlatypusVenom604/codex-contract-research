@@ -158,13 +158,27 @@ class NAICSSICAgent(BaseAgent):
         enriched = 0
 
         for award in awards:
-            naics = award.get("NAICS Code") or award.get("naics_code", "")
+            # USASpending returns NAICS as a nested object {"code": "...", "description": "..."}
+            # when the flat "NAICS Code" field is None
+            naics = award.get("NAICS Code")
+            if not naics:
+                naics_obj = award.get("NAICS")
+                if isinstance(naics_obj, dict):
+                    naics = naics_obj.get("code")
+                    # Pre-populate description from API if available
+                    if naics_obj.get("description") and not award.get("naics_description"):
+                        award["naics_description"] = naics_obj["description"].title()
+            naics = naics or award.get("naics_code", "")
+
             if naics:
-                award["naics_description"] = self.get_naics_description(str(naics))
-                award["sector"] = self.get_sector(str(naics))
+                naics_str = str(naics).strip()
+                award["naics_code_resolved"] = naics_str
+                if not award.get("naics_description"):
+                    award["naics_description"] = self.get_naics_description(naics_str)
+                award["sector"] = self.get_sector(naics_str)
                 enriched += 1
             else:
-                award["naics_description"] = "Unknown"
+                award["naics_description"] = award.get("naics_description", "Unknown")
                 award["sector"] = "Unknown"
 
         logger.info(f"NAICSSICAgent: enriched {enriched}/{len(awards)} awards with NAICS data")

@@ -326,9 +326,27 @@ If you cannot confidently identify the company, return:
                 f"(conf={resolution.get('confidence', 0):.2f})"
             )
 
+        # Consolidate: multiple recipient names → same ticker should produce one entity,
+        # tracking all raw names as aliases.
+        consolidated: dict[str, dict[str, Any]] = {}
+        for entity in entities:
+            key = entity.get("ticker") or entity["recipient_name"]
+            if key not in consolidated:
+                consolidated[key] = {**entity, "aliases": [entity["recipient_name"]]}
+            else:
+                # Merge: keep highest-confidence resolution, accumulate aliases
+                if entity.get("confidence", 0) > consolidated[key].get("confidence", 0):
+                    aliases = consolidated[key]["aliases"] + [entity["recipient_name"]]
+                    consolidated[key] = {**entity, "aliases": aliases}
+                else:
+                    consolidated[key]["aliases"].append(entity["recipient_name"])
+
+        entities = list(consolidated.values())
+
         logger.info(
-            f"EntityResolver: resolved {len(entities)} unique recipients "
-            f"({sum(1 for e in entities if e.get('is_public'))} public)"
+            f"EntityResolver: resolved {len(entities)} unique entities "
+            f"({sum(1 for e in entities if e.get('is_public'))} public) "
+            f"from {len(seen)} raw recipient names"
         )
 
         self.metrics.records_processed += len(entities)

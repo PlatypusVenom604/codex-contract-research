@@ -244,24 +244,27 @@ class ExcelExporter(BaseAgent):
         # Summary sheet
         self._build_summary_sheet(wb, context)
 
-        # Contracts sheet
+        # Contracts sheet — includes resolved financial data
         awards = context.get("awards", [])
         contract_cols = [
-            "Award ID", "Recipient Name", "Recipient UEI", "Award Amount",
-            "Awarding Agency", "Awarding Sub Agency", "Start Date", "End Date",
-            "NAICS Code", "naics_description", "sector", "PSC Code",
-            "Description", "resolved_ticker", "resolved_canonical",
-            "resolution_confidence", "validation_issues", "anomaly_flagged",
-            "sanctions_flagged", "fpds_checked",
+            "Award ID", "Recipient Name", "resolved_canonical", "resolved_ticker",
+            "Award Amount", "market_cap", "stock_price",
+            "Awarding Agency", "Awarding Sub Agency",
+            "Start Date", "End Date",
+            "naics_code_resolved", "naics_description", "sector", "sector_yf",
+            "PSC Code", "Description",
+            "Recipient UEI", "resolution_confidence",
+            "anomaly_flagged", "sanctions_flagged",
         ]
         _write_sheet_from_records(wb, "Contracts", awards, columns=contract_cols)
 
-        # Recipients sheet
+        # Recipients sheet — includes full financial profile
         entities = context.get("entities", [])
         entity_cols = [
-            "recipient_name", "canonical_name", "ticker", "is_public",
-            "resolution_method", "confidence", "parent_company",
-            "subsidiary_resolved", "sanctions_flagged",
+            "canonical_name", "ticker", "is_public", "resolution_method", "confidence",
+            "market_cap", "revenue", "net_income", "employees",
+            "sector", "industry", "price", "pe_ratio",
+            "aliases", "recipient_name", "sanctions_flagged",
         ]
         _write_sheet_from_records(wb, "Recipients", entities, columns=entity_cols)
 
@@ -286,10 +289,10 @@ class ExcelExporter(BaseAgent):
         ]
         _write_sheet_from_records(wb, "Run_Metadata", metadata, columns=["metric", "value"])
 
-        # Save
+        # Save — primary name matches spec (contracts_YYYY_MM.xlsx)
         run_id = context.get("run_id", "unknown")
-        today = date.today().strftime("%Y%m%d")
-        filename = f"report_{today}_{run_id}.xlsx"
+        month_str = date.today().strftime("%Y_%m")
+        filename = f"contracts_{month_str}.xlsx"
         output_path = self.output_dir / filename
         wb.save(str(output_path))
         logger.info(f"ExcelExporter: saved workbook to {output_path}")

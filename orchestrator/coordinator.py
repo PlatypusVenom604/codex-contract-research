@@ -262,6 +262,36 @@ class PipelineCoordinator:
             BriefAgent(metrics=self.metrics),
         )
 
+        # ── Merge financial data into awards & entities before export ─────────
+        financials = context.get("financials", {})
+        if financials:
+            # Annotate each award with financial data for its resolved ticker
+            for award in context.get("awards", []):
+                ticker = award.get("resolved_ticker")
+                if ticker and ticker in financials:
+                    fin = financials[ticker]
+                    award["market_cap"] = fin.get("market_cap")
+                    award["revenue"] = fin.get("revenue")
+                    award["sector_yf"] = fin.get("sector")
+                    award["stock_price"] = fin.get("price")
+            # Annotate entities with financial data
+            for entity in context.get("entities", []):
+                ticker = entity.get("ticker")
+                if ticker and ticker in financials:
+                    fin = financials[ticker]
+                    entity["market_cap"] = fin.get("market_cap")
+                    entity["revenue"] = fin.get("revenue")
+                    entity["net_income"] = fin.get("net_income")
+                    entity["employees"] = fin.get("employees")
+                    entity["sector"] = fin.get("sector")
+                    entity["industry"] = fin.get("industry")
+                    entity["price"] = fin.get("price")
+                    entity["pe_ratio"] = fin.get("pe_ratio")
+
+        # ── Capture metrics before export so Run_Metadata sheet is populated ──
+        context["metrics"] = self.metrics.to_dict()
+        context["spans"] = self.tracer.spans()
+
         # ── Stage 6: Export ───────────────────────────────────────────────────
         context = await self.run_stage(
             "export",
@@ -278,7 +308,7 @@ class PipelineCoordinator:
             f"cost=${self.metrics.estimated_llm_cost_usd:.4f}"
         )
 
+        # Update metrics after export completes
         context["metrics"] = self.metrics.to_dict()
-        context["spans"] = self.tracer.spans()
         self.state.close()
         return context

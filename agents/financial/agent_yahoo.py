@@ -112,19 +112,19 @@ class YahooFinanceAgent(BaseAgent):
         """
         entities = context.get("entities", [])
 
-        # Collect tickers from resolved entities
-        tickers = [
+        # Collect unique tickers from resolved entities (deduplicate)
+        tickers = sorted({
             e["ticker"]
             for e in entities
             if e.get("is_public") and e.get("ticker")
-        ]
+        })
 
         if not tickers:
             logger.info("YahooFinanceAgent: no public tickers to fetch")
             context["financials"] = {}
             return context
 
-        logger.info(f"YahooFinanceAgent: fetching data for {len(tickers)} tickers: {tickers}")
+        logger.info(f"YahooFinanceAgent: fetching data for {len(tickers)} unique tickers: {tickers}")
         financials = await self.fetch_multiple(tickers)
 
         self.metrics.total_api_calls += len(tickers)

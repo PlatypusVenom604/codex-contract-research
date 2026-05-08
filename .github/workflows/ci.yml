@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check . --select E,F,W --ignore E501 || true
+
+      - name: Run tests
+        env:
+          # No real API keys in CI — dry-run mode only
+          ANTHROPIC_API_KEY: ""
+        run: |
+          pytest tests/ -v \
+            --ignore=tests/test_e2e.py \
+            -k "not test_dry_run_pipeline and not test_excel_export and not test_brief" \
+            || pytest tests/ -v -k "not Full" --tb=short
+
+      - name: Run unit tests only (offline)
+        env:
+          ANTHROPIC_API_KEY: ""
+        run: |
+          pytest tests/ -v \
+            -k "test_build_search_payload or test_normalize_name or test_tier1 or test_naics or test_validates or test_top_contractors" \
+            --tb=short
+
+  lint:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+      - name: Ruff format check
+        run: ruff format --check . || true

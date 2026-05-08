@@ -14,6 +14,7 @@ from loguru import logger
 from agents.base_agent import BaseAgent
 
 EDGAR_BASE = "https://data.sec.gov"
+EDGAR_WWW = "https://www.sec.gov"  # company_tickers.json lives here, not data.sec.gov
 EDGAR_SEARCH = "https://efts.sec.gov/LATEST/search-index"
 EDGAR_COMPANY_FACTS = "https://data.sec.gov/api/xbrl/companyfacts"
 
@@ -31,12 +32,41 @@ class EDGARAgent(BaseAgent):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(name="EDGARAgent", **kwargs)
+        self._ticker_map: dict[str, str] | None = None  # cached CIK map
 
     def _make_client(self) -> httpx.AsyncClient:
         return httpx.AsyncClient(
             timeout=30.0,
             headers={"User-Agent": self.USER_AGENT, "Accept": "application/json"},
         )
+
+    async def _load_ticker_map(self) -> dict[str, str]:
+        """Fetch and cache the SEC company_tickers.json mapping (one fetch per run).
+
+        Returns:
+            Dict mapping uppercase ticker → zero-padded CIK string.
+        """
+        if self._ticker_map is not None:
+            return self._ticker_map
+
+        try:
+            async with self._make_client() as client:
+                resp = await client.get(f"{EDGAR_WWW}/files/company_tickers.json")
+                if resp.status_code != 200:
+                    logger.warning(f"EDGAR tickers.json returned {resp.status_code}")
+                    self._ticker_map = {}
+                    return self._ticker_map
+                data = resp.json()
+                self._ticker_map = {
+                    entry["ticker"].upper(): str(entry["cik_str"]).zfill(10)
+                    for entry in data.values()
+                    if entry.get("ticker")
+                }
+                logger.info(f"EDGAR: loaded {len(self._ticker_map)} ticker→CIK mappings")
+        except Exception as exc:
+            logger.error(f"EDGAR ticker map fetch error: {exc}")
+            self._ticker_map = {}
+        return self._ticker_map
 
     async def get_cik_for_ticker(self, ticker: str) -> str | None:
         """Look up SEC CIK number for a ticker symbol.
@@ -47,20 +77,8 @@ class EDGARAgent(BaseAgent):
         Returns:
             Zero-padded 10-digit CIK string, or None if not found.
         """
-        try:
-            async with self._make_client() as client:
-                resp = await client.get(f"{EDGAR_BASE}/files/company_tickers.json")
-                if resp.status_code != 200:
-                    return None
-                data = resp.json()
-                ticker_upper = ticker.upper()
-                for entry in data.values():
-                    if entry.get("ticker", "").upper() == ticker_upper:
-                        cik = str(entry["cik_str"]).zfill(10)
-                        return cik
-        except Exception as exc:
-            logger.error(f"EDGAR CIK lookup error for {ticker}: {exc}")
-        return None
+        ticker_map = await self._load_ticker_map()
+        return ticker_map.get(ticker.upper())
 
     async def get_company_facts(self, cik: str) -> dict[str, Any]:
         """Fetch XBRL company facts for a CIK.
