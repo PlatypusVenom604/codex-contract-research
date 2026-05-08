@@ -223,4 +223,4 @@ codex-contract-research/
 
 ## License
 
-Internal research tool — LLNL Business Directorate, Summer 2026.
+MIT — see [LICENSE](LICENSE). Open-source federal contract intelligence tool.
