@@ -9,21 +9,18 @@ Built for federal contracting research and analysis.
 ## Quickstart
 
 ```bash
-# 1. Install
+# Recommended (uv — reproducible, locked installs)
+uv sync
+cp config/secrets.env.example config/secrets.env   # add keys for LLM + EDGAR
+uv run python scripts/run_monthly.py --dry-run --recipients "Lockheed Martin"
+uv run python scripts/run_monthly.py --recipients "Lockheed Martin,Raytheon,Northrop Grumman"
+uv run pytest tests/ -v
+
+# Legacy (pip)
 python3 -m pip install -e .
-
-# 2. Configure (optional — no API keys required for basic use)
-cp config/secrets.env.example config/secrets.env
-# Add ANTHROPIC_API_KEY for LLM-powered insights
-
-# 3. Run (dry-run, no LLM calls)
-python scripts/run_monthly.py --dry-run --recipients "Lockheed Martin,Raytheon"
-
-# 4. Run live (LLM insights enabled if ANTHROPIC_API_KEY is set)
-python scripts/run_monthly.py --recipients "Lockheed Martin,Raytheon,Northrop Grumman" --days-back 30
-
-# 5. Run tests
-python3 -m pytest tests/ -v
+python scripts/run_monthly.py --dry-run --recipients "Lockheed Martin"
+python scripts/run_monthly.py --recipients "Lockheed Martin,Raytheon,Northrop Grumman"
+pytest tests/ -v
 ```
 
 Outputs land in `outputs/`:

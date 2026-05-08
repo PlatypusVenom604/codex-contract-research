@@ -27,11 +27,46 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["black", "ruff", "mypy"]
+dev = [
+    "black",
+    "ruff",
+    "mypy",
+    "pre-commit",
+    "pytest-cov",
+    "respx",
+    "hypothesis",
+    "pip-audit",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
 
+[tool.uv]
+dev-dependencies = [
+    "black",
+    "ruff",
+    "mypy",
+    "pre-commit",
+    "pytest-cov",
+    "respx",
+    "hypothesis",
+    "pip-audit",
+]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+addopts = "--tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = false
