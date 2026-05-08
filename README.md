@@ -210,6 +210,24 @@ codex-contract-research/
 
 ---
 
+## Docker
+
+```bash
+# Build
+docker build -t codex-contract-research .
+
+# Run (mount db/ and outputs/ so data persists across container runs)
+docker run --rm \
+  -v "$(pwd)/db:/app/db" \
+  -v "$(pwd)/outputs:/app/outputs" \
+  -e ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" \
+  -e SEC_USER_AGENT="$SEC_USER_AGENT" \
+  codex-contract-research \
+  python scripts/run_monthly.py --recipients "Lockheed Martin,Raytheon" --days-back 30
+```
+
+---
+
 ## Development Setup
 
 ```bash
