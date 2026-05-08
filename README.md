@@ -210,6 +210,16 @@ codex-contract-research/
 
 ---
 
+## Development Setup
+
+```bash
+uv sync                          # installs all deps including dev extras
+uv run pre-commit install        # installs git hooks (ruff + secret detection)
+uv run pre-commit run --all-files  # lint entire repo once
+```
+
+---
+
 ## Adding a New Agent
 
 1. Create `agents/<stage>/agent_myagent.py` extending `BaseAgent`
