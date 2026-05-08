@@ -15,6 +15,7 @@ from loguru import logger
 
 from observability.metrics import RunMetrics
 from observability.tracing import Tracer
+from orchestrator.context import PipelineContext
 from orchestrator.state_manager import StateManager
 from pipeline.export import ExcelExporter
 
@@ -48,8 +49,8 @@ class PipelineCoordinator:
         recipients: list[str] | None = None,
         days_back: int = 30,
         min_amount: float = 100_000,
-    ) -> dict[str, Any]:
-        """Build initial pipeline context dict.
+    ) -> PipelineContext:
+        """Build initial typed PipelineContext.
 
         Args:
             recipients: Contractor names to search for.
@@ -57,25 +58,15 @@ class PipelineCoordinator:
             min_amount: Minimum award amount filter.
 
         Returns:
-            Initialized context dict.
+            Initialized PipelineContext instance.
         """
-        return {
-            "run_id": self.run_id,
-            "dry_run": self.dry_run,
-            "recipients": recipients or [],
-            "days_back": days_back,
-            "min_award_amount": min_amount,
-            "awards": [],
-            "entities": [],
-            "financials": {},
-            "validations": [],
-            "anomalies": [],
-            "news": {},
-            "summary": {},
-            "insights": {},
-            "errors": [],
-            "date": date.today().isoformat(),
-        }
+        return PipelineContext(
+            run_id=self.run_id,
+            dry_run=self.dry_run,
+            recipients=recipients or [],
+            days_back=days_back,
+            min_award_amount=min_amount,
+        )
 
     async def run_stage(
         self,
@@ -100,30 +91,35 @@ class PipelineCoordinator:
         with self.tracer.span(stage_name, n_agents=len(agent_instances)):
             if parallel and len(agent_instances) > 1:
                 logger.info(f"[Stage: {stage_name}] running {len(agent_instances)} agents in parallel")
-                # Run agents in parallel, each receiving the same context
-                tasks = [agent.execute(dict(context)) for agent in agent_instances]
+                # Run agents in parallel — each receives a snapshot dict of the
+                # current context (avoids race conditions on shared state).
+                ctx_snapshot = context.model_dump()
+                tasks = [agent.execute(dict(ctx_snapshot)) for agent in agent_instances]
                 results = await asyncio.gather(*tasks, return_exceptions=True)
 
                 # Merge results back into context
+                merged: dict[str, Any] = {}
                 for agent, result in zip(agent_instances, results):
                     if isinstance(result, Exception):
                         logger.error(f"[{stage_name}] agent {agent.name} raised: {result}")
-                        context["errors"] = context.get("errors", []) + [
-                            {"agent": agent.name, "error": str(result)}
-                        ]
+                        merged.setdefault("errors", list(context.errors))
+                        merged["errors"].append({"agent": agent.name, "error": str(result)})
                     else:
+                        result_dict = result.model_dump() if isinstance(result, PipelineContext) else result
                         # Merge specific keys from each parallel result
                         for key in ["financials", "edgar_data", "finnhub_data", "news",
                                     "sector_summary", "grants", "sanctions_flags"]:
-                            if key in result:
-                                if isinstance(context.get(key), dict):
-                                    context[key].update(result[key])
+                            if key in result_dict:
+                                existing = merged.get(key, getattr(context, key, {}))
+                                if isinstance(existing, dict):
+                                    merged[key] = {**existing, **result_dict[key]}
                                 else:
-                                    context[key] = result[key]
-                        # For lists, extend
+                                    merged[key] = result_dict[key]
                         for key in ["awards", "entities", "validations", "anomalies"]:
-                            if key in result and result[key] != context.get(key):
-                                context[key] = result[key]
+                            if key in result_dict and result_dict[key] != ctx_snapshot.get(key):
+                                merged[key] = result_dict[key]
+                if merged:
+                    context = context.model_copy(update=merged)
             else:
                 for agent in agent_instances:
                     context = await agent.execute(context)
@@ -133,11 +129,7 @@ class PipelineCoordinator:
         self.state.save_checkpoint(
             run_id=self.run_id,
             stage=stage_name,
-            context_summary={
-                "n_awards": len(context.get("awards", [])),
-                "n_entities": len(context.get("entities", [])),
-                "n_validations": len(context.get("validations", [])),
-            },
+            context_summary=context.checkpoint_dict(),
         )
         logger.info(f"[Stage: {stage_name}] completed in {duration:.1f}s")
         return context
@@ -176,7 +168,7 @@ class PipelineCoordinator:
             FPDSAgent(metrics=self.metrics),
         )
 
-        if not context.get("awards"):
+        if not context.awards:
             logger.warning("No awards found — check filters or API connectivity")
 
         # ── Stage 2: Entity Resolution ───────────────────────────────────────
@@ -193,8 +185,8 @@ class PipelineCoordinator:
         )
 
         # Persist awards to DB after resolution
-        if context.get("awards"):
-            self.state.save_awards(context["awards"])
+        if context.awards:
+            self.state.save_awards(context.awards)
 
         # ── Stage 3: Financial + Enrichment (parallel) ───────────────────────
         from agents.financial.agent_yahoo import YahooFinanceAgent
@@ -229,8 +221,7 @@ class PipelineCoordinator:
             )
         else:
             logger.info("Dry-run mode: skipping financial/news enrichment")
-            context["financials"] = {}
-            context["news"] = {}
+            context = context.model_copy(update={"financials": {}, "news": {}})
 
         # ── Stage 4: Validation ──────────────────────────────────────────────
         from agents.validation.agent_validator import ValidatorAgent
@@ -246,8 +237,8 @@ class PipelineCoordinator:
         )
 
         # Persist validations
-        if context.get("validations"):
-            self.state.save_validations(context["validations"])
+        if context.validations:
+            self.state.save_validations(context.validations)
 
         # ── Stage 5: Synthesis ───────────────────────────────────────────────
         from agents.synthesis.agent_summarizer import SummarizerAgent
@@ -263,10 +254,10 @@ class PipelineCoordinator:
         )
 
         # ── Merge financial data into awards & entities before export ─────────
-        financials = context.get("financials", {})
+        financials = context.financials
         if financials:
-            # Annotate each award with financial data for its resolved ticker
-            for award in context.get("awards", []):
+            awards = list(context.awards)
+            for award in awards:
                 ticker = award.get("resolved_ticker")
                 if ticker and ticker in financials:
                     fin = financials[ticker]
@@ -274,8 +265,8 @@ class PipelineCoordinator:
                     award["revenue"] = fin.get("revenue")
                     award["sector_yf"] = fin.get("sector")
                     award["stock_price"] = fin.get("price")
-            # Annotate entities with financial data
-            for entity in context.get("entities", []):
+            entities = list(context.entities)
+            for entity in entities:
                 ticker = entity.get("ticker")
                 if ticker and ticker in financials:
                     fin = financials[ticker]
@@ -287,10 +278,13 @@ class PipelineCoordinator:
                     entity["industry"] = fin.get("industry")
                     entity["price"] = fin.get("price")
                     entity["pe_ratio"] = fin.get("pe_ratio")
+            context = context.model_copy(update={"awards": awards, "entities": entities})
 
         # ── Capture metrics before export so Run_Metadata sheet is populated ──
-        context["metrics"] = self.metrics.to_dict()
-        context["spans"] = self.tracer.spans()
+        context = context.model_copy(update={
+            "metrics": self.metrics.to_dict(),
+            "spans": self.tracer.spans(),
+        })
 
         # ── Stage 6: Export ───────────────────────────────────────────────────
         context = await self.run_stage(
@@ -301,14 +295,15 @@ class PipelineCoordinator:
 
         logger.info(
             f"Pipeline complete: run={self.run_id} "
-            f"awards={len(context.get('awards', []))} "
+            f"awards={len(context.awards)} "
             f"elapsed={self.metrics.elapsed_seconds:.1f}s "
             f"api_calls={self.metrics.total_api_calls} "
             f"llm_calls={self.metrics.llm_calls} "
             f"cost=${self.metrics.estimated_llm_cost_usd:.4f}"
         )
 
-        # Update metrics after export completes
-        context["metrics"] = self.metrics.to_dict()
+        # Final metrics snapshot after export
+        context = context.model_copy(update={"metrics": self.metrics.to_dict()})
         self.state.close()
-        return context
+        # Return as dict for backward compat with scripts/run_monthly.py
+        return context.model_dump()
