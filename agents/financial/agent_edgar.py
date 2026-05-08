@@ -1,11 +1,13 @@
 """SEC EDGAR financial data agent.
 
 Fetches 10-K and 10-Q filings from the SEC EDGAR full-text search and
-company facts APIs. No authentication required.
+company facts APIs. No authentication required, but SEC mandates a
+descriptive User-Agent — set SEC_USER_AGENT in your environment.
 """
 from __future__ import annotations
 
 import asyncio
+import os
 from typing import Any
 
 import httpx
@@ -18,6 +20,30 @@ EDGAR_WWW = "https://www.sec.gov"  # company_tickers.json lives here, not data.s
 EDGAR_SEARCH = "https://efts.sec.gov/LATEST/search-index"
 EDGAR_COMPANY_FACTS = "https://data.sec.gov/api/xbrl/companyfacts"
 
+_FALLBACK_UA = "codex-contract-research contact@example.com"
+
+
+def _sec_headers() -> dict[str, str]:
+    """Return SEC-compliant headers using SEC_USER_AGENT env var.
+
+    The SEC requires a descriptive User-Agent containing a name and email.
+    Requests without one are silently rate-limited or blocked.
+
+    Returns:
+        Headers dict with User-Agent and Accept fields.
+
+    Raises:
+        RuntimeError: If SEC_USER_AGENT is not set (warning only — falls back).
+    """
+    ua = os.environ.get("SEC_USER_AGENT")
+    if not ua:
+        logger.warning(
+            "SEC_USER_AGENT env var not set. SEC may rate-limit requests. "
+            "Set it to: 'Your Name <email@domain.com> codex-contract-research'"
+        )
+        ua = _FALLBACK_UA
+    return {"User-Agent": ua, "Accept": "application/json"}
+
 
 class EDGARAgent(BaseAgent):
     """Fetches financial data from SEC EDGAR.
@@ -25,10 +51,8 @@ class EDGARAgent(BaseAgent):
     Uses the public XBRL company facts API to get standardized
     financial data (revenues, net income, assets) for public companies.
 
-    The SEC requires a descriptive User-Agent header with contact info.
+    Requires SEC_USER_AGENT env var — see config/secrets.env.example.
     """
-
-    USER_AGENT = "codex-contract-research research@example.com"
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(name="EDGARAgent", **kwargs)
@@ -37,7 +61,7 @@ class EDGARAgent(BaseAgent):
     def _make_client(self) -> httpx.AsyncClient:
         return httpx.AsyncClient(
             timeout=30.0,
-            headers={"User-Agent": self.USER_AGENT, "Accept": "application/json"},
+            headers=_sec_headers(),
         )
 
     async def _load_ticker_map(self) -> dict[str, str]:
